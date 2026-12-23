@@ -53,7 +53,7 @@ class KRFunction(Function):
     def __init__(
         self, model_path: str, gamma: float = 0.1, scale_factor: float = 1.0
     ):
-        r"""Load a pretrained :class:`KernelRegressionModel` from a ``.safetensors`` file.
+        r"""Load a pretrained ``KernelRegressionModel`` from a ``.safetensors`` file.
 
         Args:
             model_path: Path to the ``.safetensors`` file containing

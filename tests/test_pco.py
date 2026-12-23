@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 import torch
 
@@ -105,3 +107,12 @@ def test_pco_negate() -> None:
     prob_neg = PCO32(negate=True)
     X = prob_pos.candidates()[:4]
     torch.testing.assert_close(prob_pos(X, noise=False), -prob_neg(X, noise=False))
+
+
+@pytest.mark.parametrize("dtype", [torch.double, torch.float32])
+def test_pco_candidates_do_not_warn(dtype: torch.dtype) -> None:
+    prob = PCO32().to(dtype=dtype)
+    X = prob.candidates(dtype=dtype)[:64]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        prob(X, noise=False)

@@ -15,11 +15,17 @@ SNAP_TOL = 1e-4
 class PO(LLMTestProblem):
     r"""Abstract base for prompt optimization problems.
 
-    Subclasses must define `dim` (int) and `name` (str) as class attributes.
-    `_bounds` and `continuous_inds` are derived automatically from `dim`.
+    Search space: finite discrete candidate table of ``dim``-dimensional
+    EmbeddingGemma embeddings, with empirical bounds ``[-0.20, 0.27]``.
+    Optimize over [`candidates`][bolt.problems.prompt_opt.PO.candidates].
 
-    Reward: Math500 0-shot score for Qwen3-14B given a prompt in the system instruction.
-    Search space: `dim`-dimensional embeddings from EmbeddingGemma, bounded to (-0.20, 0.27).
+    Objective: MATH-500 0-shot accuracy for Qwen3-14B given a prompt in the
+    system instruction, to be maximized.
+
+    Subclasses ([`PO128`][bolt.PO128], [`PO256`][bolt.PO256],
+    [`PO512`][bolt.PO512], [`PO768`][bolt.PO768], named by embedding dimension)
+    define ``dim`` and ``name``, and ``_bounds`` and ``continuous_inds`` are
+    derived automatically.
     """
 
     hf_repo = "chewwt/po_qwen14b_tabular_data"
@@ -131,7 +137,7 @@ class PO128(PO):
     import torch
     from bolt import PO128
 
-    prob = PO128(noise_std=0.001, negate=False)
+    prob = PO128()
     X = torch.zeros(1, prob.dim, dtype=torch.double)
     y = prob(X)
     ```
@@ -155,7 +161,7 @@ class PO256(PO):
     import torch
     from bolt import PO256
 
-    prob = PO256(noise_std=0.001, negate=False)
+    prob = PO256()
     X = torch.zeros(1, prob.dim, dtype=torch.double)
     y = prob(X)
     ```
@@ -179,7 +185,7 @@ class PO512(PO):
     import torch
     from bolt import PO512
 
-    prob = PO512(noise_std=0.001, negate=False)
+    prob = PO512()
     X = torch.zeros(1, prob.dim, dtype=torch.double)
     y = prob(X)
     ```
@@ -203,7 +209,7 @@ class PO768(PO):
     import torch
     from bolt import PO768
 
-    prob = PO768(noise_std=0.001, negate=False)
+    prob = PO768()
     X = torch.zeros(1, prob.dim, dtype=torch.double)
     y = prob(X)
     ```

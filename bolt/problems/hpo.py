@@ -148,7 +148,7 @@ class HPOMultiFidelityToken(LLMTestProblem):
     checkpoint seen so far can only improve as training continues.
 
     The increase is not exact, because the cumulative max is taken over a
-    discrete grid rather than the whole interval. See :meth:`_evaluate_true`.
+    discrete grid rather than the whole interval. See ``_evaluate_true``.
 
     Example usage:
     ```python
@@ -328,7 +328,7 @@ class HPOMultiFidelityModel(LLMTestProblem):
         3. lora rank (int, [2, 5])
         4. lora alpha (int, [2, 5])
         5. lora dropout (float, [0, 1])
-        6. lora layers ([int, 1, 30])
+        6. lora layers (int, [1, 30])
         7. lora target module (categorical int, [0, 3])
         8. [fidelity parameter] model size (0 for 4B, 1 for 8B) (int, [0, 1])
 

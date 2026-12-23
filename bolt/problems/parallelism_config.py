@@ -59,21 +59,13 @@ def _encode_zero_stage(X: np.ndarray, col: int) -> np.ndarray:
 class PCO(LLMTestProblem, ConstrainedBaseTestProblem):
     r"""Abstract base for parallelism configuration optimization problems.
 
-    Choose a parallelism configuration for pre-training a dense transformer on a
-    fixed cluster, maximising training throughput without running out of GPU
-    memory. Subclasses fix the model shape and cluster size and set ``hf_repo``,
-    ``_bounds`` and the reference optimum.
+    Search space: finite discrete candidate table. Optimize over
+    [`candidates`][bolt.problems.parallelism_config.PCO.candidates]. Parameters
+    are log2-encoded except ``zero_stage`` (ordinal over ``(0, 2, 3)``).
 
-    The search space is the finite set of configurations in the table: the
-    parallelism degrees must multiply to the GPU count, so most of the bounding
-    box is not a valid configuration at all. Drive it with
-    ``optimize_acqf_discrete`` over :meth:`candidates` rather than over the box.
+    For PCO32/PCO64 (see [`PCO16`][bolt.PCO16] for PCO16):
 
-    Every parameter is log2 of the underlying size, except ``zero_stage``, which
-    is an ordinal index over (0, 2, 3). Each knob halves or doubles, so log2
-    makes the levels evenly spaced for a stationary kernel.
-
-    8 parameters (PCO32/PCO64; PCO16 differs, see :class:`PCO16`):
+    8 parameters:
         1. log2 data-parallel size (int)
         2. log2 tensor-parallel size (int)
         3. log2 pipeline-parallel size (int)
@@ -83,28 +75,17 @@ class PCO(LLMTestProblem, ConstrainedBaseTestProblem):
         7. ZeRO stage, ordinal over (0, 2, 3) (int)
         8. log2 number of model chunks (int)
 
-    Objective: mean training throughput (iterations/second), to be maximised.
+    Objective: mean training throughput (iterations/s), to be maximized
+    (OOM rows are imputed from nearest feasible neighbors in ``evaluate_true``).
 
-    Constraint: the run must not exhaust GPU memory, i.e. peak memory must stay
-    under ``mem_capacity_gb``. The slack is the run's own memory margin,
-    continuous and informative on the feasible side; where the run OOMed it is
-    the fixed pad ``OOM_MARGIN_PAD``, because the process dies before reporting
-    how far over it went.
+    Constraint: GPU memory slack via ``evaluate_slack`` (``> 0`` iff feasible,
+    else ``-0.2`` on OOM). Track best-so-far and regret over feasible points
+    only (with ``is_feasible``).
 
-    This is a *black-box* constraint, and the main challenge of the problem:
-    feasibility has no closed form and is only revealed by running the
-    configuration. An infeasible configuration OOMs, so its throughput is never
-    measured. :meth:`evaluate_true` fills the gap with the
-    mean throughput of the equidistant nearest feasible neighbours, keeping the
-    objective surface smooth across the boundary. It is done here, not per
-    optimizer, so every method sees the same numbers.
-
-    Incumbents and regret must count feasible points only (see
-    :meth:`is_feasible`): the imputed value at an OOM is a throughput no run
-    achieved.
-
-    Because feasibility is only revealed by attempting the run, the objective
-    and the constraint cannot be evaluated separately -- the problem is coupled.
+    Subclasses ([`PCO16`][bolt.PCO16], [`PCO32`][bolt.PCO32],
+    [`PCO64`][bolt.PCO64], named by GPU count) fix the model shape and cluster
+    size and define ``name``, ``hf_repo``, ``_bounds``, ``_optimal_value``,
+    and ``_optimizers``.
     """
 
     name: str
@@ -258,8 +239,10 @@ class PCO(LLMTestProblem, ConstrainedBaseTestProblem):
             torch.Tensor: ``(N,)``-dim tensor of row indices.
         """
         Xs = self.obj_func.Xs.to(device=X.device, dtype=X.dtype)
-        nearest = torch.cdist(X, Xs).min(dim=1)
-        off_table = nearest.values > SNAP_TOL
+        idx = torch.cdist(X, Xs).argmin(dim=1)
+        # cdist's matmul shortcut is inexact (~1e-3 in float32), so measure the
+        # distance to the chosen row directly.
+        off_table = (X - Xs[idx]).norm(dim=-1) > SNAP_TOL
         if bool(off_table.any()):
             n = int(off_table.sum())
             warnings.warn(
@@ -268,7 +251,7 @@ class PCO(LLMTestProblem, ConstrainedBaseTestProblem):
                 RuntimeWarning,
                 stacklevel=3,
             )
-        return nearest.indices.cpu()
+        return idx.cpu()
 
     def _evaluate_true(self, X: torch.Tensor) -> torch.Tensor:
         r"""Throughput of the nearest configuration in the table.
@@ -322,14 +305,20 @@ class PCO(LLMTestProblem, ConstrainedBaseTestProblem):
 class PCO16(PCO):
     r"""Parallelism configuration for a 32-layer model on 16 GPUs (2 hosts).
 
-    Model: 32 layers, 32 attention heads, hidden size 4096, FFN hidden size
-    11008, batch size 512, sequence length 2048.
+    Unlike PCO32/PCO64, this sweep fixes context-parallel size at 1 and instead
+    varies gradient accumulation steps, placing it last.
 
-    Unlike PCO32/PCO64, this sweep varies gradient accumulation and fixes
-    context parallelism at 1, so ``log2_grad_accum_steps`` replaces
-    ``log2_cp_size``; it is the eighth parameter.
+    8 parameters:
+        1. log2 data-parallel size (int)
+        2. log2 tensor-parallel size (int)
+        3. log2 pipeline-parallel size (int)
+        4. log2 sequence-parallel size (int)
+        5. log2 DDP gradient bucket size in MB (int)
+        6. ZeRO stage, ordinal over (0, 2, 3) (int)
+        7. log2 number of model chunks (int)
+        8. log2 gradient accumulation steps (int)
 
-    919 configurations, of which 632 fit in memory.
+    919 configurations, of which 632 fit in memory (feasible).
 
     Example usage:
     ```python
@@ -383,10 +372,7 @@ class PCO16(PCO):
 class PCO32(PCO):
     r"""Parallelism configuration for a 40-layer model on 32 GPUs (8 hosts).
 
-    Model: 40 layers, 40 attention heads, hidden size 5120, FFN hidden size
-    17408, batch size 512, sequence length 8192.
-
-    379 configurations, of which 339 fit in memory.
+    379 configurations, of which 339 fit in memory (feasible).
 
     Example usage:
     ```python
@@ -427,10 +413,7 @@ class PCO32(PCO):
 class PCO64(PCO):
     r"""Parallelism configuration for a 64-layer model on 64 GPUs (16 hosts).
 
-    Model: 64 layers, 64 attention heads, hidden size 5120, FFN hidden size
-    25600, batch size 512, sequence length 8192.
-
-    780 configurations, of which 560 fit in memory.
+    780 configurations, of which 560 fit in memory (feasible).
 
     Example usage:
     ```python

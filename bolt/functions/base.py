@@ -9,8 +9,8 @@ import torch.nn as nn
 class Function(ABC, nn.Module):
     """Abstract base class for objective functions used in optimization problems.
 
-    Subclasses must implement :meth:`_evaluate_true`, which is called by the
-    public :meth:`evaluate_true` entry point.
+    Subclasses must implement ``_evaluate_true``, which is called by the
+    public ``evaluate_true`` entry point.
     """
 
     def __init__(self) -> None:

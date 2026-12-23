@@ -60,7 +60,7 @@ class TabularFunction(Function, ABC):
 
         Returns:
             Float tensor of shape ``(table_size, d)`` used for nearest-neighbour
-            search in :meth:`_evaluate_true`.
+            search in ``_evaluate_true``.
         """
         # Indexing a `datasets.Dataset` with a list selects rows, not columns, so
         # the table is assembled one named column at a time.

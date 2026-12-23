@@ -63,3 +63,31 @@ def test_dm_hetero_noise_shape_and_scale() -> None:
     assert (noise > 0).all()
     # averaging 3 near-uncorrelated benchmarks shrinks the std below any single one
     assert (noise < 0.0274).all()
+
+
+def test_dm_default_noise_is_measured_std() -> None:
+    """With no arguments, each problem observes at its measured noise level.
+
+    ``_measured_std`` is the setting the benchmark results were produced under.
+    Every other test passes ``noise_std`` explicitly, so a default that silently
+    reverted to noiseless would otherwise go unnoticed. ``DMCurriculumMO`` has one
+    level per objective.
+    """
+    for cls, n_obj in ((DMCurriculum, 1), (DMCurriculumMO, 3)):
+        prob = cls()
+        assert prob.noise_std == cls._measured_std, cls.__name__
+
+        X = _simplex_X(prob).repeat(16, 1)
+        true = prob(X, noise=False)
+        assert torch.equal(true, prob(X, noise=False)), cls.__name__
+
+        resid = prob(X) - true
+        assert resid.shape == (256, n_obj)
+        # 256 draws put the sample std within about 5% of the true one, so these
+        # bounds only fail if the noise is missing or at the wrong scale
+        std = resid.std(dim=0)
+        measured = torch.tensor(cls._measured_std, dtype=std.dtype).reshape(-1)
+        assert ((std > 0.5 * measured) & (std < 1.5 * measured)).all(), (
+            f"{cls.__name__}: observation noise has std {std.tolist()}, "
+            f"but _measured_std is {cls._measured_std}"
+        )

@@ -87,10 +87,10 @@ class LLMTestProblem(BaseTestProblem, ABC):
 
     Subclasses must declare the class attributes ``name``, ``hf_repo``, ``dim``,
     ``_bounds``, and the index lists ``continuous_inds``, ``discrete_inds``,
-    ``categorical_inds``, then implement :meth:`_evaluate_true`.
+    ``categorical_inds``, then implement ``_evaluate_true``.
 
     This class is BoTorch-compatible: it extends
-    :class:`botorch.test_functions.base.BaseTestProblem`.
+    ``botorch.test_functions.base.BaseTestProblem``.
     """
 
     name: str

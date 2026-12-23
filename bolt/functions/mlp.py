@@ -17,7 +17,7 @@ class FeatureNet(nn.Module):
 
     Categorical parameters are one-hot encoded before being fed to the network.
     The network operates on the expanded *feature* representation; helper methods
-    :meth:`proc_X_to_feat_X` and :meth:`proc_feat_X_to_X` convert between the
+    ``proc_X_to_feat_X`` and ``proc_feat_X_to_X`` convert between the
     compact raw-parameter space and the expanded feature space.
     """
 
@@ -82,7 +82,7 @@ class FeatureNet(nn.Module):
 
         Args:
             X: Feature tensor of shape ``(N, input_dim)`` — already one-hot
-               expanded. Use :meth:`get_pred` for raw parameter inputs.
+               expanded. Use ``get_pred`` for raw parameter inputs.
 
         Returns:
             Output tensor of shape ``(N, output_dim)``.
@@ -102,7 +102,7 @@ class FeatureNet(nn.Module):
             eps: Smoothing factor applied to one-hot encodings so gradients exist.
 
         Returns:
-            Feature tensor of shape ``(N, input_dim)`` ready for :meth:`forward`.
+            Feature tensor of shape ``(N, input_dim)`` ready for ``forward``.
         """
         # assemble input into mlp
 
@@ -131,7 +131,7 @@ class FeatureNet(nn.Module):
         return feat_X
 
     def proc_feat_X_to_X(self, feat_X: torch.Tensor) -> torch.Tensor:
-        r"""Invert :meth:`proc_X_to_feat_X`: recover raw parameters from feature tensor.
+        r"""Invert ``proc_X_to_feat_X``: recover raw parameters from feature tensor.
 
         One-hot blocks are collapsed back to integer category indices via argmax.
 
@@ -200,7 +200,7 @@ class MLPFunction(Function):
         output_dim: int = 1,
         n_layers: int = 2,
     ):
-        r"""Load a pretrained :class:`FeatureNet` from disk.
+        r"""Load a pretrained ``FeatureNet`` from disk.
 
         Args:
             input_dim: Number of raw input dimensions (before one-hot expansion).

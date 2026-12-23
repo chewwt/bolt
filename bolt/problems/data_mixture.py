@@ -42,7 +42,7 @@ class DMCurriculum(LLMTestProblem):
     import torch
     from bolt import DMCurriculum
 
-    prob = DMCurriculum(noise_std=0.001)
+    prob = DMCurriculum()
 
     X = torch.Tensor([[0.15, 0.2, 0.65, 0.6, 0.2, 0.2]])
     y = prob(X)
@@ -156,7 +156,7 @@ class DMCurriculumMO(MultiObjectiveTestProblem, LLMTestProblem):
     import torch
     from bolt import DMCurriculumMO
 
-    prob = DMCurriculumMO(noise_std=0.001)
+    prob = DMCurriculumMO()
 
     X = torch.Tensor([[0.15, 0.2, 0.65, 0.6, 0.2, 0.2]])
     y = prob(X)
@@ -324,8 +324,9 @@ class DMCurriculumHet(HeteroscedasticTestProblem, LLMTestProblem):
         r"""Data mixture curriculum optimization for Qwen3-4B-Base
 
         Args:
-            noise_std: Standard deviation of the observation noise. Ignored
-                in this problem as noise_std is output from noise model.
+            noise_std: Standard deviation of the observation noise. Must stay
+                ``None`` (passing a non-``None`` value raises ``ValueError``),
+                as noise is output from the noise emulator.
             negate: If True, negate the function.
             dtype: The dtype that is used for the bounds of the function.
         """

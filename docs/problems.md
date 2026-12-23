@@ -13,7 +13,7 @@ For full parameter details see the [API Reference](./api/index.md).
 | Type | Description | Example Problems |
 |------|-------------|-----------------|
 | Mixed-variable| Search spaces with both continuous and discrete/categorical variables | [HPO](./api/hpo.md#bolt.HPO) |
-| Mixed-variable + multi-fidelity | Combines mixed variables with multiple accuracy/cost levels | [HPOMultiFidelityToken](./api/hpo.md#bolt.HPOMultiFidelityToken), [HPOMultiFidelityModel](./api/hpo.md#bolt.HPOMultiFidelityModel) |
+| Mixed-variable + multi-fidelity | Combines mixed variables with multiple accuracy/cost levels | [HPOMultiFidelityToken](./api/hpo.md#bolt.HPOMultiFidelityToken), [HPOMultiFidelityModel](./api/hpo.md#bolt.HPOMultiFidelityModel), [HPOMultiFidelity2D](./api/hpo.md#bolt.HPOMultiFidelity2D) |
 | Simplex constrained | Search space is constrained by two simplices | [DMCurriculum](./api/dm.md#bolt.DMCurriculum)|
 | Simplex constrained + multi-objective | Two or more objectives to optimize simultaneously | [DMCurriculumMO](./api/dm.md#bolt.DMCurriculumMO) |
 | Simplex constrained + heteroscedastic noise | Noise levels differ at different points | [DMCurriculumHet](./api/dm.md#bolt.DMCurriculumHet) |
@@ -27,7 +27,7 @@ For full parameter details see the [API Reference](./api/index.md).
 All problems follow botorch's BaseTestProblem interface.
  
 ```python
-prob = HPO(noise_std=0.001, negate=False)
+prob = HPO()
  
 prob(X)                # returns objective value(s)
 prob._bounds           # list of (min, max) per dimension
@@ -44,6 +44,7 @@ Type-specific attributes/functions are available depending on the problem:
 |---|---|---|
 | `prob.num_objectives` | Multi-objective | Number of objectives |
 | `prob.cost(X)` | Multi-fidelity | Cost of querying a given fidelity at `X` |
+| `prob.fidelity_ladder()` | Multi-fidelity (2-D) | Discrete set of 6 `(model size, tokens)` fidelities, cheapest first (`HPOMultiFidelity2D`) |
 | `prob.evaluate_noise(X)` | Heteroscedastic | Noise std at `X` |
 | `prob.evaluate_slack(X)` | Black-box constraint | Constraint slack at `X`, > 0 iff feasible |
 | `prob.is_feasible(X)` | Black-box constraint | Whether every constraint slack at `X` is >= 0 |
@@ -73,15 +74,16 @@ prob(X, noise=False)            # noiseless, whatever the default
 
 | Problem | default `noise_std` | Empirically measured over |
 |---|---|---|
-| `HPO` | 0.0290 | 30 configs x 5 seeds, final checkpoint |
-| `HPOMultiFidelityToken` | 0.0220 | 90 (config, checkpoint) groups x 5 seeds, all fidelities |
-| `HPOMultiFidelityModel` | 0.0290 | 30 configs x 5 seeds, final checkpoint (8B; reused for 4B) |
+| `HPO` | 0.0290 | 30 8B configs x 5 seeds, final checkpoint |
+| `HPOMultiFidelityToken` | 0.0220 | 90 8B (config, checkpoint) groups x 5 seeds, all token fidelities |
+| `HPOMultiFidelityModel` | 0.0290 | 30 8B configs x 5 seeds, final checkpoint |
+| `HPOMultiFidelity2D` | 0.0220 | 90 8B (config, checkpoint) groups x 5 seeds, all token fidelities |
 | `DMCurriculum` | 0.0114 | 100 configs x 5 seeds |
 | `DMCurriculumMO` | `[0.0131, 0.0274, 0.0101]` | 100 configs x 5 seeds, per objective (IFEval / MATH-500 / MBPP+) |
 
-`DMCurriculumHet` is the exception: `noise_std` defaults to `None` and is ignored,
-because its noise is input-dependent. Use `prob.evaluate_noise(X)` to read the std
-at `X`.
+`DMCurriculumHet` is the exception: `noise_std` must stay `None` (passing a
+non-`None` value raises `ValueError`), because its noise is input-dependent. Use
+`prob.evaluate_noise(X)` to read the std at `X`.
 
 Its objective is the mean of the same 3 benchmarks as `DMCurriculum`, but **only
 MATH-500 has a noise emulator**. The IFEval and MBPP+ stds are far flatter over the
@@ -154,6 +156,7 @@ Full alphabetical listing of all problems. Click the name to jump to its API ref
 | [DMCurriculumHet](./api/dm.md#bolt.DMCurriculumHet) | Simplex constrained, heteroscedastic noise | 6 | 1 | Data mixture curriculum optimization with heteroscedastic noise |
 | [DMCurriculumMO](./api/dm.md#bolt.DMCurriculumMO) | Simplex constrained, multi-objective | 6 | 3 | Data mixture curriculum optimization with multiple objectives |
 | [HPO](./api/hpo.md#bolt.HPO) | Mixed-variable | 7 | 1 | Hyperparameter optimization for LoRA finetuning |
+| [HPOMultiFidelity2D](./api/hpo.md#bolt.HPOMultiFidelity2D) | Mixed-variable, multi-fidelity | 9 | 1 | Hyperparameter optimization with fidelity controlled by model size and number of training tokens |
 | [HPOMultiFidelityModel](./api/hpo.md#bolt.HPOMultiFidelityModel) | Mixed-variable, multi-fidelity | 8 | 1 | Hyperparameter optimization with fidelity controlled by model size |
 | [HPOMultiFidelityToken](./api/hpo.md#bolt.HPOMultiFidelityToken) | Mixed-variable, multi-fidelity | 8 | 1 | Hyperparameter optimization with fidelity controlled by number of training tokens |
 | [PCO16](./api/pco.md#bolt.PCO16) | Black-box constraint | 8 | 1 | Parallelism configuration for a 32-layer model on 16 GPUs |

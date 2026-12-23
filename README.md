@@ -26,7 +26,7 @@ Use **0.1.1 or later**. From 0.1.1, each release pins a specific emulator revisi
 |---|---|
 | ≤ 0.1.0 | tracks `main` (unpinned) |
 | 0.1.1 | `v0.1.0` |
-| 0.2.0 | `v0.2.0` (HPO and data mixture), `v0.1.0` (prompt optimization and parallelism configuration) |
+| 0.2.0, 0.2.1 | `v0.2.0` (HPO and data mixture), `v0.1.0` (prompt optimization and parallelism configuration) |
 
 ## Quick Start
 
@@ -50,6 +50,7 @@ y = prob(X)  # shape: (1, 1)
 | HPO | `HPO` | 7 | mixed params (continuous, discrete, categorical) |
 | HPO multi-fidelity (token) | `HPOMultiFidelityToken` | 8 | mixed params (continuous, discrete, categorical), fidelity: continuous ∈ [0, 1] (training tokens) |
 | HPO multi-fidelity (model) | `HPOMultiFidelityModel` | 8 | mixed params (continuous, discrete, categorical), fidelity: discrete ∈ {0, 1} (model size) |
+| HPO multi-fidelity (model and token) | `HPOMultiFidelity2D` | 9 | mixed params (continuous, discrete, categorical), fidelity: discrete ∈ {0, 1} (model size) and continuous ∈ [0, 1] (training tokens) |
 | Data mixture | `DMCurriculum` | 6 | two simplex constraints |
 | Data mixture MO | `DMCurriculumMO` | 6 | two simplex constraints, multi-objective (3) |
 | Data mixture with heteroscedastic noise | `DMCurriculumHet` | 6 | two simplex constraints, input-dependent noise |
@@ -76,4 +77,9 @@ prob(X)                         # noisy
 prob(X, noise=False)            # noiseless, whatever the default
 ```
 
-`DMCurriculumHet` is the exception: its MATH-500 noise is input-dependent and comes from a noise emulator, so `noise_std` is ignored and `prob.evaluate_noise(X)` returns the std at `X`. The IFEval and MBPP+ stds are held at measured constants; see [Observation noise](https://bolt-bench.readthedocs.io/en/latest/problems/#observation-noise).
+`DMCurriculumHet` is the exception: its MATH-500 noise is input-dependent and comes from a noise emulator, so `noise_std` must stay `None` (passing a non-`None` value raises `ValueError`) and `prob.evaluate_noise(X)` returns the std at `X`. The IFEval and MBPP+ stds are held at measured constants; see [Observation noise](https://bolt-bench.readthedocs.io/en/latest/problems/#observation-noise).
+
+## Related Repositories
+
+- [`bolt-data`](https://github.com/chewwt/bolt-data) — data collection and surrogate training behind the benchmark problems
+- [`bolt-experiments`](https://github.com/chewwt/bolt-experiments) — experiment runners, results, and plotting scripts reproducing the paper

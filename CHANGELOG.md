@@ -1,3 +1,16 @@
+## [0.2.1] - 2026-12-23
+
+### Added
+- `HPOMultiFidelity2D`: multi-fidelity HPO with two fidelities, model size
+  (Qwen3-4B-Base or Qwen3-8B-Base) and number of training tokens. Its cost is
+  the product of the `HPOMultiFidelityModel` and `HPOMultiFidelityToken` costs
+- `HPOMultiFidelity2D.fidelity_ladder()`: 6 fidelities, cheapest first, for
+  methods that need discrete fidelity levels
+
+### Fixed
+- `HPOMultiFidelityModel`: skip empty slices on single-fidelity batches
+- `PCO`: no false off-table warnings in `float32`
+
 ## [0.2.0] - 2026-10-11
 
 ### Added
@@ -26,8 +39,9 @@
   `DMCurriculumMO` are noisy by default: `noise_std` now defaults to the
   empirically measured `_measured_std` rather than `None`, which is the setting the
   benchmark results were produced under. Pass `noise_std=None` for the previous
-  default noiseless behaviour. `DMCurriculumHet` is unaffected — it ignores
-  `noise_std` and uses its noise emulator
+  default noiseless behaviour. `DMCurriculumHet` is unaffected — `noise_std` must
+  stay `None` (passing a non-`None` value raises `ValueError`) and it uses its
+  noise emulator
 - HPO and data mixture emulators pinned to `v0.2.0` (prompt optimization stays on
   `v0.1.0`). The new emulators are deeper and wider, and more accurate
 - `_optimal_value` and `_optimizers` re-measured against the v0.2.0 weights for

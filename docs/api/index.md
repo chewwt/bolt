@@ -8,6 +8,7 @@ API reference for all classes and methods in this library. For problem descripti
 | [HPO](./hpo.md#bolt.HPO) |
 | [HPOMultiFidelityToken](./hpo.md#bolt.HPOMultiFidelityToken) |
 | [HPOMultiFidelityModel](./hpo.md#bolt.HPOMultiFidelityModel) |
+| [HPOMultiFidelity2D](./hpo.md#bolt.HPOMultiFidelity2D) |
 | [DMCurriculum](./dm.md#bolt.DMCurriculum) |
 | [DMCurriculumMO](./dm.md#bolt.DMCurriculumMO) |
 | [DMCurriculumHet](./dm.md#bolt.DMCurriculumHet) |

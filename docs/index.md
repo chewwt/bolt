@@ -2,6 +2,10 @@
 
 A benchmark suite for Bayesian optimization of expensive LLM tasks. Each problem is backed by a pretrained neural-network surrogate or tabular data from real LLM experiments, so evaluations are fast and reproducible without running real LLM training.
 
+Read the [paper](https://arxiv.org/abs/2605.17000) (ICLR 2027)
+
+![BoLT overview](assets/bolt_overview.png)
+
 ## Installation
 
 ```bash
@@ -46,3 +50,16 @@ See [Problems](problems.md) for full details on inputs, constraints, and fidelit
 
 - [Problems](problems.md) — detailed problem descriptions and parameter tables
 - [API Reference](api/index.md) — full class and method documentation
+
+## Citation
+
+If you use BoLT in your research, please cite:
+
+```bibtex
+@inproceedings{chew2027bolt,
+  title={{BoLT}: A Benchmark to Democratize Black-box Optimization Research for Expensive {LLM} Tasks},
+  author={Chew, Ruth Wan Theng and Chen, Zhiliang and Hemachandra, Apivich and Low, Bryan Kian Hsiang},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2027},
+}
+```

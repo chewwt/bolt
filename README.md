@@ -4,8 +4,13 @@
 [![codecov](https://codecov.io/gh/chewwt/bolt/branch/main/graph/badge.svg)](https://codecov.io/gh/chewwt/bolt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![arXiv](https://img.shields.io/badge/arXiv-2605.17000-b31b1b.svg)](https://arxiv.org/abs/2605.17000)
+
+### BoLT: A Benchmark to Democratize Black-box Optimization Research for Expensive LLM Tasks (ICLR 2027)
 
 A benchmark suite for Bayesian optimization of expensive LLM tasks. Each problem is backed by a pretrained neural-network surrogate or tabular data from real LLM experiments, so evaluations are fast and reproducible without running real LLM training.
+
+<img src="https://raw.githubusercontent.com/chewwt/bolt/main/docs/assets/bolt_overview.png" width="700"/>
 
 
 ## Documentation
@@ -83,3 +88,16 @@ prob(X, noise=False)            # noiseless, whatever the default
 
 - [`bolt-data`](https://github.com/chewwt/bolt-data) — data collection and surrogate training behind the benchmark problems
 - [`bolt-experiments`](https://github.com/chewwt/bolt-experiments) — experiment runners, results, and plotting scripts reproducing the paper
+
+## Citation
+
+If you use BoLT in your research, please cite:
+
+```bibtex
+@inproceedings{chew2027bolt,
+  title={{BoLT}: A Benchmark to Democratize Black-box Optimization Research for Expensive {LLM} Tasks},
+  author={Chew, Ruth Wan Theng and Chen, Zhiliang and Hemachandra, Apivich and Low, Bryan Kian Hsiang},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2027},
+}
+```
